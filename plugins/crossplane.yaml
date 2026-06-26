@@ -1,0 +1,20 @@
+# k9s plugin: list ALL Crossplane managed resources cluster-wide.
+#
+# Drop-in format (k9s >= v0.40.9): plugin entries live at the top level, with NO
+# `plugins:` wrapper. If you instead merge this into your main plugins.yaml, nest
+# the entry under the top-level `plugins:` key (see the README).
+#
+# Runs `kubectl get managed` — a Crossplane resource *category* that kubectl fans
+# out across every provider's managed-resource CRDs — and shows it in a pager.
+# Needs only kubectl on PATH (no crossplane CLI). Press Shift-M in any view.
+crossplane-managed:
+  shortCut: Shift-M
+  confirm: false
+  description: "Crossplane Managed"
+  scopes:
+    - all
+  command: sh
+  background: false
+  args:
+    - -c
+    - "kubectl get managed -A --context $CONTEXT | less -K"
