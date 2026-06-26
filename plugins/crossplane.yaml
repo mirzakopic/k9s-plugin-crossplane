@@ -18,3 +18,23 @@ crossplane-managed:
   args:
     - -c
     - "kubectl get managed -A --context $CONTEXT | less -K"
+
+# Same as above, but prompts for a name filter first. k9s injects the input as
+# $INPUT_FILTER (INPUT_ + UPPERCASE(name)); grep -i does a case-insensitive
+# substring match against the whole line (matches name OR kind/group). Leave the
+# prompt blank to list everything (grep "" matches all lines).
+crossplane-managed-filter:
+  shortCut: Shift-F
+  confirm: false
+  description: "Crossplane Managed (filter)"
+  scopes:
+    - all
+  command: sh
+  background: false
+  inputs:
+    - name: filter
+      label: "Name filter — case-insensitive substring (blank = all)"
+      type: string
+  args:
+    - -c
+    - 'kubectl get managed -A --context $CONTEXT | grep -i -- "$INPUT_FILTER" | less -K'

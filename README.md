@@ -3,8 +3,10 @@
 A tiny [k9s](https://k9scli.io) plugin that lists **all Crossplane managed resources**
 across your cluster in one keystroke — the `kubectl get managed` view, from inside k9s.
 
-Press **`Shift-M`** in any view → k9s runs `kubectl get managed -A` against your current
-context and shows the result in a pager.
+- **`Shift-M`** — list everything (fast, no prompt).
+- **`Shift-F`** — prompt for a name, then list only matching managed resources.
+
+Both run `kubectl get managed -A` against your current context and show the result in a pager.
 
 ```
 NAMESPACE   NAME                                          READY   SYNCED   EXTERNAL-NAME   AGE
@@ -80,6 +82,21 @@ plugins:
     args:
       - -c
       - "kubectl get managed -A --context $CONTEXT | less -K"
+  crossplane-managed-filter:
+    shortCut: Shift-F
+    confirm: false
+    description: "Crossplane Managed (filter)"
+    scopes:
+      - all
+    command: sh
+    background: false
+    inputs:
+      - name: filter
+        label: "Name filter — case-insensitive substring (blank = all)"
+        type: string
+    args:
+      - -c
+      - 'kubectl get managed -A --context $CONTEXT | grep -i -- "$INPUT_FILTER" | less -K'
 ```
 
 Then **restart k9s** (plugins load at startup).
@@ -93,6 +110,28 @@ Then **restart k9s** (plugins load at startup).
    - scroll with arrows / `j` `k`, search with `/text`,
    - press **`q`** to quit the pager and return to k9s.
 4. To confirm it's registered, press `?` in k9s and look for **"Crossplane Managed"** → `Shift-M`.
+
+## Filtering by name
+
+Two ways, depending on whether you want to filter before or after listing:
+
+**Up front — `Shift-F`.** k9s pops a prompt; type a name (or any substring — it also matches the
+kind/group). It runs `kubectl get managed -A | grep -i "<your text>"`. The match is a
+case-insensitive substring against the whole line, so `kyma`, `my-sub`, or `btp` all work. Leave the
+prompt **blank to list everything**. This uses k9s
+[plugin inputs](https://k9scli.io/topics/plugins/) — the value is injected as `$INPUT_FILTER`
+(`INPUT_` + the uppercased input name).
+
+**After listing — inside the pager.** On either `Shift-M` or `Shift-F` output, `less` itself filters:
+
+| Key in `less` | Effect |
+|---|---|
+| `&name` then `Enter` | show **only** lines matching `name` (real filter) |
+| `&` then `Enter` (empty) | clear the filter, show all again |
+| `/name` then `Enter` | search/jump to next match (`n` / `N` to cycle) |
+
+So you don't strictly need `Shift-F` — `Shift-M` + `&name` does the same thing live. `Shift-F` just
+saves a step when you already know the name.
 
 ## Configuration
 
